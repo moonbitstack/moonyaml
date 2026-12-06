@@ -498,7 +498,7 @@ PAGE = """<!DOCTYPE html>
     />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="scrollbar.js"></script>
-    <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <script>
       // Set before the first paint, so the page never flashes the other theme.
       (function () {{
@@ -515,7 +515,7 @@ PAGE = """<!DOCTYPE html>
   <body>
     <header class="top">
       <div class="shell">
-        <a class="brand" href="index.html"><b>moonyaml</b><span>moonbitstack</span></a>
+        <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="22" height="22" style="vertical-align:-4px;margin-right:8px"><b>moonyaml</b><span>moonbitstack</span></a>
         <nav class="main">
           <a href="index.html">Overview</a>
           <a href="docs.html">Guide</a>
