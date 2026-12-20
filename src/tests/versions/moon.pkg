@@ -5,4 +5,5 @@ import {
   "moonbitstack/moonyaml/tests/data",
   "moonbitstack/moonyaml/yaml10",
   "moonbitstack/moonyaml/yaml11",
+  "moonbitstack/moonjson",
 }

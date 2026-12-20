@@ -108,7 +108,7 @@ fn same_docs(a : Array[Json], b : Array[Json]) -> Bool {
 fn show_docs(docs : Array[Json]) -> String {
   let parts : Array[String] = []
   for doc in docs {
-    parts.push(doc.stringify())
+    parts.push(@moonjson.dumps(doc))
   }
   parts.join(" ")
 }

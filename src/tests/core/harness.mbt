@@ -21,7 +21,7 @@ pub fn check(got : Array[Json], want : Array[String]) -> String? {
       None => return Some("the suite's expected JSON does not parse")
       Some(w) =>
         if !@data.same(got[i], w) {
-          return Some("\{got[i].stringify()} is not \{w.stringify()}")
+          return Some("\{@moonjson.dumps(got[i])} is not \{@moonjson.dumps(w)}")
         }
     }
   }
