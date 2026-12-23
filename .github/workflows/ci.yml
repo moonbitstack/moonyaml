@@ -49,6 +49,12 @@ jobs:
       - name: moon test (all backends)
         run: moon test --target all
 
+      - name: formal proof (moon prove)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update && sudo apt-get install -y z3
+          moon prove src/laws
+
       # The examples are part of the product, and a run that panics is a build that
       # fails here rather than in a reader's terminal.
       - name: the examples run

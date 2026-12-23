@@ -1,6 +1,6 @@
 name = "moonbitstack/moonyaml"
 
-version = "0.2.4"
+version = "0.3.0"
 
 readme = "README.md"
 
@@ -21,7 +21,9 @@ keywords = [
   "configuration",
   "parser",
   "serializer",
-  "moonbit",
+  "pyyaml",
+  "ruamel-yaml",
+  "serde-yaml",
 ]
 
 description = "YAML 1.0, 1.1 and 1.2 for MoonBit."
