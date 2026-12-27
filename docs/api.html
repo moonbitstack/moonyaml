@@ -117,7 +117,7 @@
   Disallowed(At, String)
 }</code></pre>
 <div class="prose"><p>Why a document was refused.</p>
-<p>YAML's own answer to ambiguity is to be permissive, which is how a configuration file comes to mean something other than what it looks like. This reader refuses instead: anything it cannot resolve to one reading is an error with a position, never a guess.</p></div>
+<p>Anything that cannot resolve to one reading is an error with a position, never a guess.</p></div>
 <div class="field">
 <code class="name">Unexpected(At, Char)</code>
 <div class="prose"><p>A character that cannot stand where it was written.</p></div>
@@ -140,7 +140,7 @@
 </div>
 <div class="field">
 <code class="name">BadAnchor(At, String)</code>
-<div class="prose"><p>An alias naming an anchor that was not written before it.</p></div>
+<div class="prose"><p>An alias naming an anchor that was not written before it, or a cycle.</p></div>
 </div>
 <div class="field">
 <code class="name">Repeated(At, String)</code>
@@ -156,7 +156,7 @@
 </div>
 <div class="field">
 <code class="name">Exceeded(at~ : At, limit~ : Int32, got~ : Int32)</code>
-<div class="prose"><p>Aliases expanding past <code>Flavor::budget</code>, with the limit and what it reached.</p></div>
+<div class="prose"><p>Aliases or input size expanding past a <a href="#flavor"><code>Flavor</code></a> limit.</p></div>
 </div>
 <div class="field">
 <code class="name">BadUtf8(At)</code>
@@ -164,13 +164,12 @@
 </div>
 <div class="field">
 <code class="name">Disallowed(At, String)</code>
-<div class="prose"><p>A construct this version does not have: a flow collection under the strict dialect, a tag or an anchor under a schema that has none, a key that is a collection where the value tree has only string keys.</p></div>
+<div class="prose"><p>A construct this version or schema does not allow.</p></div>
 </div>
 </div>
 <div class="item" id="refused-at">
 <pre class="sig"><code>pub fn Refused::at(Self) -&gt; At</code></pre>
-<div class="prose"><p>Where the refusal happened.</p>
-<p>Every variant carries a position, so a caller that wants to report the line and column does not have to match all twelve of them to get at it.</p></div>
+<div class="prose"><p>Where the refusal happened.</p></div>
 </div>
 <div class="item" id="refused-equal">
 <pre class="sig"><code>pub fn Refused::equal(Self, Self) -&gt; Bool</code></pre>
@@ -202,8 +201,7 @@
   line : Int32
   column : Int32
 }</code></pre>
-<div class="prose"><p>Where in the source something is: the offset in code units, and the line and column a person counts from one.</p>
-<p>Every refusal carries one, because a configuration file that will not load is read by a person who needs to know which line to look at.</p></div>
+<div class="prose"><p>Where in the source something is: the offset in code units, and the line and column a person counts from one.</p></div>
 <div class="field">
 <code class="name">at : Int32</code>
 <div class="prose"><p>The offset in code units from the start of the text.</p></div>
@@ -247,8 +245,7 @@
   First
   Reject
 }</code></pre>
-<div class="prose"><p>What to do when a mapping names the same key twice.</p>
-<p>YAML 1.2.2 §3.2.1.1 says the keys of a mapping are unique and leaves the handling of a duplicate to the processor. Every loader in reach takes the last one, which is what <code>Last</code> does; <code>First</code> and <code>Reject</code> are here because a configuration file with a key written twice is usually a mistake someone would rather be told about.</p></div>
+<div class="prose"><p>What to do when a mapping names the same key twice.</p></div>
 <div class="field">
 <code class="name">Last</code>
 <div class="prose"><p>The last value written for a key is the one the mapping has.</p></div>
@@ -280,9 +277,9 @@
   duplicates : Duplicates
   aliases : Bool
   budget : Int32
+  max_bytes : Int32
 }</code></pre>
-<div class="prose"><p>How a document is read: the limits, and what to do with a duplicate key.</p>
-<p>The preset is <a href="#strict"><code>strict</code></a>. Build another with <a href="#flavor-new"><code>Flavor::new</code></a>, or update one in place with <code>{ ..strict, depth: 64 }</code>.</p></div>
+<div class="prose"><p>How a document is read: the limits, and what to do with a duplicate key.</p></div>
 <div class="field">
 <code class="name">depth : Int32</code>
 <div class="prose"><p>How deep a document may nest. See <a href="#depth"><code>depth</code></a>.</p></div>
@@ -293,11 +290,15 @@
 </div>
 <div class="field">
 <code class="name">aliases : Bool</code>
-<div class="prose"><p>Whether an alias may be resolved at all: <code>false</code> refuses one outright, which is what a caller reading untrusted input may want.</p></div>
+<div class="prose"><p>Whether an alias may be resolved at all.</p></div>
 </div>
 <div class="field">
 <code class="name">budget : Int32</code>
 <div class="prose"><p>How many nodes the aliases of one document may expand to. See <a href="#budget"><code>budget</code></a>.</p></div>
+</div>
+<div class="field">
+<code class="name">max_bytes : Int32</code>
+<div class="prose"><p>Maximum input size in code units or bytes (<code>&lt;= 0</code> disables the check).</p></div>
 </div>
 </div>
 <div class="item" id="flavor-equal">
@@ -305,12 +306,16 @@
 <div class="prose"><p>Whether two values are the same, as &lt;code&gt;Eq&lt;/code&gt; defines it.</p></div>
 </div>
 <div class="item" id="flavor-new">
-<pre class="sig"><code>pub fn Flavor::new(depth? : Int32, duplicates? : Duplicates, aliases? : Bool, budget? : Int32) -&gt; Self</code></pre>
+<pre class="sig"><code>pub fn Flavor::new(depth? : Int32, duplicates? : Duplicates, aliases? : Bool, budget? : Int32, max_bytes? : Int32) -&gt; Self</code></pre>
 <div class="prose"><p>A flavor by name, every knob with the preset's value.</p></div>
 </div>
 <div class="item" id="flavor-not_equal">
 <pre class="sig"><code>pub fn Flavor::not_equal(Self, Self) -&gt; Bool</code></pre>
 <div class="prose"><p>The negation of &lt;code&gt;equal&lt;/code&gt;.</p></div>
+</div>
+<div class="item" id="flavor-resolve">
+<pre class="sig"><code>pub fn Flavor::resolve(flavor? : Self, depth? : Int32, duplicates? : Duplicates, aliases? : Bool, budget? : Int32, max_bytes? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</code></pre>
+<div class="prose"><p>Three-layer knob arbitration for <a href="#flavor"><code>Flavor</code></a>: Preset &lt; Config &lt; Flat.</p></div>
 </div>
 <div class="item" id="flavor-to_repr">
 <pre class="sig"><code>pub fn Flavor::to_repr(Self) -&gt; @debug.Repr</code></pre>
@@ -363,8 +368,7 @@
   Flow
   Auto
 }</code></pre>
-<div class="prose"><p>How a collection is laid out.</p>
-<p><code>Block</code> is the style a configuration file is written in: one entry per line, a person can read it and a diff shows one change per line. <code>Flow</code> is the brace and bracket form, which JSON shares and which a machine-generated file often wants. <code>Auto</code> picks per collection: flow when it holds nothing but scalars and the whole of it fits in <code>Style::width</code>, block otherwise. A collection of collections stays block, because that is the shape of a configuration file.</p></div>
+<div class="prose"><p>How a collection is laid out.</p></div>
 <div class="field">
 <code class="name">Block</code>
 <div class="prose"><p>One entry per line, indented.</p></div>
@@ -451,15 +455,21 @@
 <pre class="sig"><code>pub fn Node::anchored(Self, String) -&gt; Self</code></pre>
 <div class="prose"><p>This node, anchored.</p></div>
 </div>
+<div class="item" id="node-at_key">
+<pre class="sig"><code>pub fn Node::at_key(Self, String) -&gt; Self?</code></pre>
+<div class="prose"><p>Look up a direct child by mapping key (<code>node["key"]</code>).</p></div>
+</div>
 <div class="item" id="node-commented">
 <pre class="sig"><code>pub fn Node::commented(Self, before~ : Array[String], after~ : String) -&gt; Self</code></pre>
 <div class="prose"><p>This node, with the comments written around it.</p></div>
 </div>
 <div class="item" id="node-events">
 <pre class="sig"><code>pub fn Node::events(Self) -&gt; String</code></pre>
-<div class="prose"><p>One document as the events a parser produces for it: <code>+DOC</code> down to <code>-DOC</code>, with a <code>+MAP</code>/<code>+SEQ</code> for a collection, <code>=VAL</code> for a scalar and <code>=ALI</code> for a reference, each nested one space further in than the event that opened it.</p>
-<p>The notation is the YAML Test Suite's, which is where it is specified: the style a scalar was written in is the character before its text (<code>:</code>, <code>'</code>, <code>"</code>, <code>|</code>, <code>&gt;</code>), a flow collection carries <code>{}</code> or <code>[]</code>, an anchor <code>&amp;name</code> and a tag <code>&lt;tag&gt;</code> come before the value, and control characters are escaped.</p>
-<p>This is the document as a parse rather than as a value: a key that is not a string, a key written twice, two documents in one stream — all of them have events, and none of them has a <code>Json</code>. A caller who wants to know whether two documents are the same *document* rather than the same value can compare these.</p></div>
+<div class="prose"><p>Serialize a CST <code>Node</code> into its line-delimited YAML test-suite event stream.</p></div>
+</div>
+<div class="item" id="node-get_path">
+<pre class="sig"><code>pub fn Node::get_path(Self, ArrayView[String]) -&gt; Self?</code></pre>
+<div class="prose"><p>Look up a nested node by key path or decimal sequence index.</p></div>
 </div>
 <div class="item" id="node-in_flow">
 <pre class="sig"><code>pub fn Node::in_flow(Self, Bool) -&gt; Self</code></pre>
@@ -477,6 +487,14 @@
 <pre class="sig"><code>pub fn Node::of_kind(Kind, String) -&gt; Self</code></pre>
 <div class="prose"><p>A scalar of a known kind, keeping the spelling it was read from.</p></div>
 </div>
+<div class="item" id="node-remove_path">
+<pre class="sig"><code>pub fn Node::remove_path(Self, ArrayView[String]) -&gt; Bool</code></pre>
+<div class="prose"><p>Remove the mapping entry or sequence item at <code>path</code>. Returns <code>true</code> if an entry was removed.</p></div>
+</div>
+<div class="item" id="node-rename_key">
+<pre class="sig"><code>pub fn Node::rename_key(Self, ArrayView[String], String, String) -&gt; Bool</code></pre>
+<div class="prose"><p>Rename <code>old_key</code> to <code>new_key</code> inside the mapping located at <code>path</code> (pass <code>[]</code> to rename on the root mapping), preserving the key's comments, style, and value verbatim.</p></div>
+</div>
 <div class="item" id="node-same">
 <pre class="sig"><code>pub fn Node::same(Self, Self) -&gt; Bool</code></pre>
 <div class="prose"><p>Whether two documents would be written the same way.</p>
@@ -490,6 +508,11 @@
 <pre class="sig"><code>pub fn Node::seq(Array[Self]) -&gt; Self</code></pre>
 <div class="prose"><p>A block sequence.</p></div>
 </div>
+<div class="item" id="node-set_path">
+<pre class="sig"><code>pub fn Node::set_path(Self, ArrayView[String], Self) -&gt; Bool</code></pre>
+<div class="prose"><p>Replace an existing node at <code>path</code>, preserving surrounding comments, anchors, tags, and scalar/collection styles of untouched nodes.</p>
+<p>Returns <code>true</code> if a node at <code>path</code> was found and updated.</p></div>
+</div>
 <div class="item" id="node-styled">
 <pre class="sig"><code>pub fn Node::styled(Self, ScalarStyle) -&gt; Self</code></pre>
 <div class="prose"><p>This node, written in a particular scalar style.</p></div>
@@ -502,14 +525,17 @@
 <pre class="sig"><code>pub fn Node::to_json(Self) -&gt; @json.Json</code></pre>
 <div class="prose"><p>The <code>Json</code> this document denotes, with its aliases expanded.</p></div>
 </div>
+<div class="item" id="node-upsert_path">
+<pre class="sig"><code>pub fn Node::upsert_path(Self, ArrayView[String], Self) -&gt; Self</code></pre>
+<div class="prose"><p>Update <code>path</code> in-place, creating intermediate mapping nodes when missing. Returns <code>self</code> so edits can be chained.</p></div>
+</div>
 <div class="item" id="quotes">
 <pre class="sig"><code>pub(all) enum Quotes {
   Minimal
   Single
   Double
 }</code></pre>
-<div class="prose"><p>Which quote a string gets when it needs one.</p>
-<p><code>Minimal</code> quotes only what would otherwise read as something else, which is what makes the output look written rather than generated. <code>Single</code> and <code>Double</code> are for a caller whose output feeds a second reader that is happier with one form.</p></div>
+<div class="prose"><p>Which quote a string gets when it needs one.</p></div>
 <div class="field">
 <code class="name">Minimal</code>
 <div class="prose"><p>Quote only a string that would otherwise read as something else.</p></div>
@@ -548,20 +574,18 @@
   breaks : Bool
   timestamp : Bool
 }</code></pre>
-<div class="prose"><p>What a YAML version resolves an unquoted scalar to.</p>
-<p>The three released versions disagree with each other, and the disagreements are all here rather than in the scanner: 1.1 reads <code>yes</code> as a boolean, <code>014</code> as twelve and <code>1:30</code> as ninety, 1.2 reads all three as strings, and StrictYAML reads every scalar as a string whatever it looks like. A version is a set of rules over one reader, which is why this library has one parser and not four.</p>
-<p>A dialect nobody has published yet — a configuration language of your own, a pre-1.0 variant — is a <code>Rules</code> of your own, passed through <a href="#schema"><code>Schema</code></a>. Nothing here is closed.</p></div>
+<div class="prose"><p>What a YAML version resolves an unquoted scalar to.</p></div>
 <div class="field">
 <code class="name">yes_no : Bool</code>
 <div class="prose"><p><code>yes</code>/<code>no</code>/<code>on</code>/<code>off</code> are booleans (YAML 1.1 §10.3).</p></div>
 </div>
 <div class="field">
 <code class="name">letters : Bool</code>
-<div class="prose"><p><code>y</code>/<code>n</code>, in either case, are booleans. YAML 1.0's rule, and 1.1's type repository lists them too, but every reader built on libyaml reads them as strings — as <code>yaml11</code> does, because a lone <code>n</code> is more often a name.</p></div>
+<div class="prose"><p><code>y</code>/<code>n</code>, in either case, are booleans.</p></div>
 </div>
 <div class="field">
 <code class="name">octal : Bool</code>
-<div class="prose"><p>A <code>0</code> prefix means octal: <code>014</code> is twelve (1.1 §10.3); 1.2 spells it <code>0o14</code>.</p></div>
+<div class="prose"><p>A <code>0</code> prefix means octal: <code>014</code> is twelve (1.1 §10.3).</p></div>
 </div>
 <div class="field">
 <code class="name">binary : Bool</code>
@@ -577,19 +601,19 @@
 </div>
 <div class="field">
 <code class="name">dots : Bool</code>
-<div class="prose"><p>A float carries a dot in its mantissa: <code>1.5e3</code> is a number and <code>1e3</code> is a string. YAML 1.0 and 1.1 write floats that way (§10.3); 1.2 follows JSON, where the exponent may stand alone.</p></div>
+<div class="prose"><p>A float carries a dot in its mantissa: <code>1.5e3</code> is a number and <code>1e3</code> is a string.</p></div>
 </div>
 <div class="field">
 <code class="name">strings : Bool</code>
-<div class="prose"><p>Every scalar is a string, whatever it looks like — StrictYAML's first rule, and the reason a StrictYAML document never surprises a reader.</p></div>
+<div class="prose"><p>Every scalar is a string, whatever it looks like — StrictYAML's first rule.</p></div>
 </div>
 <div class="field">
 <code class="name">breaks : Bool</code>
-<div class="prose"><p>NEL (<code>U+0085</code>), LS (<code>U+2028</code>) and PS (<code>U+2029</code>) end a line: 1.1 read all three of the line breaks Unicode defines, and 1.2 narrowed one to a line feed or a carriage return (§5.4 of each).</p></div>
+<div class="prose"><p>NEL (<code>U+0085</code>), LS (<code>U+2028</code>) and PS (<code>U+2029</code>) end a line.</p></div>
 </div>
 <div class="field">
 <code class="name">timestamp : Bool</code>
-<div class="prose"><p>A scalar tagged <code>!!timestamp</code> is read as the point in time it names (1.1 §10.3). A tree of JSON values has no date type, so the value is the text in ISO 8601 order rather than a date.</p></div>
+<div class="prose"><p>A scalar tagged <code>!!timestamp</code> is read as ISO 8601 text.</p></div>
 </div>
 </div>
 <div class="item" id="rules-equal">
@@ -654,12 +678,10 @@
   secondary : String
   primary : String
 }</code></pre>
-<div class="prose"><p>What a YAML version does that the scanner cannot decide for it.</p>
-<p>The scanner in this package is shared; what a version resolves a scalar to, and what it allows besides, is a <code>Schema</code>.</p>
-<p>The one in this package is <a href="#core"><code>core</code></a>, the core schema of §10.2. The <code>yaml11</code>, <code>yaml10</code>, <code>strict</code> and <code>any</code> packages beside it are each a schema over the same scanner, which is why a version is a resolver rather than a fork of the reader.</p></div>
+<div class="prose"><p>What a YAML version does that the scanner cannot decide for it.</p></div>
 <div class="field">
 <code class="name">resolve : (String, Bool, String?, At, Rules) -&gt; @json.Json raise Refused</code>
-<div class="prose"><p>A scalar as the value it denotes: its text, whether it was quoted, the tag it carried if any, where it was, and the rules that decide.</p></div>
+<div class="prose"><p>A scalar as the value it denotes.</p></div>
 </div>
 <div class="field">
 <code class="name">rules : Rules</code>
@@ -699,15 +721,14 @@
   anchors : Bool
   sort : Bool
 }</code></pre>
-<div class="prose"><p>How a document is written: the indentation, the line width, the layout, the quotes, and whether a repeated subtree is written once and referred to after.</p>
-<p>The preset is <a href="#style"><code>style</code></a>. Build another with <a href="#style-new"><code>Style::new</code></a>, or update one in place with <code>{ ..style, width: 120 }</code>.</p></div>
+<div class="prose"><p>How a document is written.</p></div>
 <div class="field">
 <code class="name">indent : Int32</code>
 <div class="prose"><p>Spaces per level.</p></div>
 </div>
 <div class="field">
 <code class="name">width : Int32</code>
-<div class="prose"><p>The column past which a collection is no longer written on one line, and at which a long plain scalar is folded.</p></div>
+<div class="prose"><p>The column past which a collection is no longer written on one line.</p></div>
 </div>
 <div class="field">
 <code class="name">layout : Layout</code>
@@ -719,7 +740,7 @@
 </div>
 <div class="field">
 <code class="name">anchors : Bool</code>
-<div class="prose"><p>Whether a subtree written twice is written once with <code>&amp;a0</code> and referred to by <code>*a0</code> after. Off for output that a person will edit by hand, because an anchor is a thing to read around; on by default for files a program writes, where it turns a repeated block into one line.</p></div>
+<div class="prose"><p>Whether a repeated subtree is emitted with <code>&amp;a0</code> and <code>*a0</code>.</p></div>
 </div>
 <div class="field">
 <code class="name">sort : Bool</code>
@@ -738,6 +759,10 @@
 <pre class="sig"><code>pub fn Style::not_equal(Self, Self) -&gt; Bool</code></pre>
 <div class="prose"><p>The negation of &lt;code&gt;equal&lt;/code&gt;.</p></div>
 </div>
+<div class="item" id="style-resolve">
+<pre class="sig"><code>pub fn Style::resolve(base_style? : Self, indent? : Int32, width? : Int32, layout? : Layout, quotes? : Quotes, anchors? : Bool, sort? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</code></pre>
+<div class="prose"><p>Three-layer knob arbitration for <a href="#style"><code>Style</code></a>: Preset &lt; Config &lt; Flat.</p></div>
+</div>
 <div class="item" id="style-to_repr">
 <pre class="sig"><code>pub fn Style::to_repr(Self) -&gt; @debug.Repr</code></pre>
 <div class="prose"><p>The value as &lt;code&gt;Debug&lt;/code&gt; writes it, for a test's output.</p></div>
@@ -745,25 +770,27 @@
 <h3 id="values">Values</h3>
 <div class="item" id="ancient_rules">
 <pre class="sig"><code>pub let ancient_rules : Rules</code></pre>
-<div class="prose"><p>YAML 1.0's, which is 1.1 plus the single letters <code>y</code> and <code>n</code>. 1.1's type repository keeps the four; the readers that follow it do not, because a lone <code>n</code> is more often a name than a no — which is why <code>yaml11</code> has them off and this package is where they are on.</p></div>
+<div class="prose"><p>YAML 1.0's type resolution: 1.1 plus single letters <code>y</code> and <code>n</code>.</p></div>
 </div>
 <div class="item" id="budget">
 <pre class="sig"><code>pub let budget : Int32</code></pre>
-<div class="prose"><p>How many nodes the aliases in one document may expand to.</p>
-<p>An alias can name a node that itself contains aliases, so a dozen lines can expand to billions of nodes: the "billion laughs" shape, which is what YAML's alias facility costs unless something counts. There is no published value to follow, so this takes the safe side — enough for any document anyone meant to write, far short of exhausting memory. <code>Flavor::new(budget=...)</code> raises it, and <code>aliases=false</code> refuses an alias outright.</p></div>
+<div class="prose"><p>How many nodes the aliases in one document may expand to.</p></div>
 </div>
 <div class="item" id="core">
 <pre class="sig"><code>pub let core : Schema</code></pre>
-<div class="prose"><p>The core schema of YAML 1.2.2 §10.2: what this package reads.</p></div>
+<div class="prose"><p>The core schema of YAML 1.2.2 §10.3: what this package reads by default.</p></div>
 </div>
 <div class="item" id="core_rules">
 <pre class="sig"><code>pub let core_rules : Rules</code></pre>
-<div class="prose"><p>YAML 1.2's core schema: nothing but <code>true</code>/<code>false</code>, <code>null</code>, and the decimal, <code>0o</code> and <code>0x</code> numbers of §10.2.</p></div>
+<div class="prose"><p>YAML 1.2's core schema: <code>true</code>/<code>false</code>, <code>null</code>, and §10.3 numbers.</p></div>
 </div>
 <div class="item" id="depth">
 <pre class="sig"><code>pub let depth : Int32</code></pre>
-<div class="prose"><p>How deep a document may nest.</p>
-<p>500 is deep enough for any configuration file ever written and shallow enough that a reader which walks the tree cannot be driven off the stack by one that was not. A document that nests deeper than this is not a configuration file, and is refused rather than read.</p></div>
+<div class="prose"><p>How deep a document may nest.</p></div>
+</div>
+<div class="item" id="failsafe">
+<pre class="sig"><code>pub let failsafe : Schema</code></pre>
+<div class="prose"><p>The failsafe schema of YAML 1.2.2 §10.1: every scalar stays a string.</p></div>
 </div>
 <div class="item" id="flow">
 <pre class="sig"><code>pub let flow : Style</code></pre>
@@ -771,12 +798,19 @@
 </div>
 <div class="item" id="indent">
 <pre class="sig"><code>pub let indent : Int32</code></pre>
-<div class="prose"><p>How much a nested level is indented.</p>
-<p>Two spaces: what almost every configuration file in the wild uses, and what a reader's eye is trained on.</p></div>
+<div class="prose"><p>How much a nested level is indented.</p></div>
+</div>
+<div class="item" id="json_schema">
+<pre class="sig"><code>pub let json_schema : Schema</code></pre>
+<div class="prose"><p>The JSON schema of YAML 1.2.2 §10.2: only exact JSON scalar spellings.</p></div>
 </div>
 <div class="item" id="legacy_rules">
 <pre class="sig"><code>pub let legacy_rules : Rules</code></pre>
-<div class="prose"><p>YAML 1.1's type resolution, §10.3 of the 1.1 specification: the booleans, the octal and binary integers, the underscored numbers, and the base-60 form.</p></div>
+<div class="prose"><p>YAML 1.1's type resolution (§10.3 of the 1.1 specification).</p></div>
+</div>
+<div class="item" id="max_bytes">
+<pre class="sig"><code>pub let max_bytes : Int32</code></pre>
+<div class="prose"><p>Maximum input size allowed by <a href="#strict"><code>strict</code></a>.</p></div>
 </div>
 <div class="item" id="strict">
 <pre class="sig"><code>pub let strict : Flavor</code></pre>
@@ -784,19 +818,16 @@
 </div>
 <div class="item" id="style">
 <pre class="sig"><code>pub let style : Style</code></pre>
-<div class="prose"><p>The preset: two-space block style, folded at 80 columns, quoting only what has to be quoted, anchors for what repeats.</p>
-<p>Block, not <code>Auto</code>: what this writes is a configuration file, and a configuration file is read one entry to a line. <code>Auto</code> is a knob for output whose reader is a machine.</p></div>
+<div class="prose"><p>The preset: two-space block style, folded at 80 columns, minimal quotes.</p></div>
 </div>
 <div class="item" id="width">
 <pre class="sig"><code>pub let width : Int32</code></pre>
-<div class="prose"><p>The column a writer folds at.</p>
-<p>80: the width <code>yamllint</code> defaults to, which is itself the width of a terminal and of the Python PEP 8 convention the tooling around YAML grew up beside.</p></div>
+<div class="prose"><p>The column a writer folds at.</p></div>
 </div>
 <h3 id="functions">Functions</h3>
 <div class="item" id="declared_version">
 <pre class="sig"><code>pub fn declared_version(StringView) -&gt; (Int32, Int32)?</code></pre>
-<div class="prose"><p>The version a stream declares in its first <code>%YAML</code> directive, if it declares one.</p>
-<p>A reader may pick its rules from the document itself rather than from the caller, which is what <code>any</code> does. Only the first directive counts: §6.8.1 allows one per document, and the one that decides how the rest is read has to come before the rest.</p></div>
+<div class="prose"><p>The version a stream declares in its first <code>%YAML</code> directive, if it declares one.</p></div>
 </div>
 <div class="item" id="dump">
 <pre class="sig"><code>pub fn dump(@json.Json, style? : Style, rules? : Rules, indent? : Int32, sort? : Bool) -&gt; Bytes</code></pre>
@@ -829,9 +860,7 @@
 </div>
 <div class="item" id="emit">
 <pre class="sig"><code>pub fn emit(Node, indent? : Int32, from? : Int32) -&gt; String</code></pre>
-<div class="prose"><p>Emit a document as YAML, keeping the styles and comments it was read with.</p>
-<p><code>indent</code> is how far a nested block is indented, and <code>from</code> is how far the root already is — a document embedded in another one needs the second.</p>
-<p>A document that was written under an explicit <code>---</code> gets one back, on a line of its own; the comments above it stay above it.</p></div>
+<div class="prose"><p>Render a CST <code>Node</code> back to YAML text, preserving comments, anchors, styles, and the optional closing <code>...</code> document end marker.</p></div>
 </div>
 <div class="item" id="events_all">
 <pre class="sig"><code>pub fn events_all(Array[Node]) -&gt; String</code></pre>
@@ -839,8 +868,7 @@
 </div>
 <div class="item" id="load">
 <pre class="sig"><code>pub fn load(BytesView, flavor? : Flavor, schema? : Schema, bom? : Bool) -&gt; @json.Json raise Refused</code></pre>
-<div class="prose"><p>The one document in <code>src</code>, decoded as UTF-8.</p>
-<p><code>bom</code> skips a leading byte-order mark, which YAML 1.2.2 §5.2 allows at the start of a stream and which an editor on Windows will happily write.</p></div>
+<div class="prose"><p>The one document in <code>src</code>, decoded as UTF-8.</p></div>
 </div>
 <div class="item" id="load_all">
 <pre class="sig"><code>pub fn load_all(BytesView, flavor? : Flavor, schema? : Schema, bom? : Bool) -&gt; Array[@json.Json] raise Refused</code></pre>
@@ -853,13 +881,11 @@
 <div class="item" id="loads">
 <pre class="sig"><code>pub fn loads(StringView, flavor? : Flavor, schema? : Schema) -&gt; @json.Json raise Refused</code></pre>
 <div class="prose"><p>The one document in <code>src</code>.</p>
-<p>Raises <code>Refused::Trailing</code> if a second document follows, which is what tells a caller expecting one file's worth of configuration that it got a stream.</p>
-<p><code>schema</code> says which YAML version reads it; the default is <a href="#core"><code>core</code></a>. A document that opens with <code>%YAML 1.1</code> is not read as 1.2 by default — pick the version, or let the <code>any</code> package pick it for you.</p></div>
+<p>Raises <code>Refused::Trailing</code> if a second document follows.</p></div>
 </div>
 <div class="item" id="loads_all">
 <pre class="sig"><code>pub fn loads_all(StringView, flavor? : Flavor, schema? : Schema) -&gt; Array[@json.Json] raise Refused</code></pre>
-<div class="prose"><p>Every document in <code>src</code>, in order.</p>
-<p>A stream with no documents at all is an empty array, not a null: nothing is not the same as one document containing nothing.</p></div>
+<div class="prose"><p>Every document in <code>src</code>, in order.</p></div>
 </div>
 <div class="item" id="loads_as">
 <pre class="sig"><code>pub fn[T : @json.FromJson] loads_as(StringView, flavor? : Flavor, schema? : Schema) -&gt; T raise Malformed</code></pre>

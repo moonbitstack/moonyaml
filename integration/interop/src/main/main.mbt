@@ -185,7 +185,7 @@ fn list_dir(path : String) -> Array[String] {
 /// wider than a double has to survive being written, and a reader that kept only
 /// the double would report a disagreement that is its own fault.
 fn parse_json(text : String, what : String) -> Json {
-  @moonjson.loads(text, @moonjson.strict) catch {
+  @moonjson.loads(text, flavor=@moonjson.strict) catch {
     e => {
       println("interop: \{what} is not JSON: \{e.message()}")
       @env.exit(2)

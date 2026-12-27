@@ -1,6 +1,6 @@
 name = "moonbitstack/moonyaml"
 
-version = "0.3.2"
+version = "0.4.0"
 
 readme = "README.md"
 
@@ -16,18 +16,30 @@ keywords = [
   "yaml-1.0",
   "yaml-1.1",
   "yaml-1.2",
+  "yaml-1.2.2",
   "strictyaml",
   "config",
   "configuration",
   "parser",
   "serializer",
+  "cst",
+  "comment-preserving",
+  "streaming",
+  "events",
+  "tags",
+  "json-pointer",
+  "yaml-test-suite",
   "pyyaml",
   "ruamel-yaml",
   "serde-yaml",
+  "snakeyaml",
+  "libyaml",
 ]
 
 description = "YAML 1.0, 1.1 and 1.2 for MoonBit."
 
 import {
-  "moonbitstack/moonjson@0.7.0",
+  "moonbitstack/moonjson@0.8.0",
+  "moonbitstack/moonknob@0.5.0",
+  "moonbitstack/moonbase@0.9.0",
 }

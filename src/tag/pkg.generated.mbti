@@ -1,0 +1,52 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonyaml/tag"
+
+import {
+  "moonbitstack/moonyaml",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Default, Eq)
+pub(all) struct BinaryTag {
+}
+pub fn BinaryTag::decode_bytes(StringView, at? : @moonyaml.At) -> Bytes raise @moonyaml.Refused
+pub fn BinaryTag::encode_bytes(BytesView) -> String
+pub impl TagResolver for BinaryTag
+
+#derive(Default, Eq)
+pub(all) struct OmapTag {
+}
+pub impl TagResolver for OmapTag
+
+#derive(Default, Eq)
+pub(all) struct PairsTag {
+}
+pub impl TagResolver for PairsTag
+
+#derive(Default, Eq)
+pub(all) struct SetTag {
+}
+pub impl TagResolver for SetTag
+
+pub struct TagRegistry {
+  resolvers : Map[String, &TagResolver]
+  order : Array[(String, &TagResolver)]
+}
+pub fn TagRegistry::new() -> Self
+pub fn TagRegistry::register(Self, String, &TagResolver) -> Unit
+pub fn TagRegistry::represent(Self, @moonyaml.Node) -> @moonyaml.Node
+pub fn TagRegistry::resolve(Self, @moonyaml.Node, at? : @moonyaml.At) -> @moonyaml.Node raise @moonyaml.Refused
+pub fn TagRegistry::resolve_all(Self, @moonyaml.Node, at? : @moonyaml.At) -> @moonyaml.Node raise @moonyaml.Refused
+pub fn TagRegistry::with_standard() -> Self
+
+// Type aliases
+
+// Traits
+pub(open) trait TagResolver {
+  fn resolve_node(Self, String, @moonyaml.Node, @moonyaml.At) -> @moonyaml.Node? raise @moonyaml.Refused
+  fn represent_node(Self, @moonyaml.Node) -> (String, @moonyaml.Node)?
+}

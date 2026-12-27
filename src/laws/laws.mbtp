@@ -1,3 +1,7 @@
 predicate valid_alias_budget(n : Int) {
   n >= 0 && n <= 10000
 }
+
+predicate budget_conserved(used : Int, delta : Int, after : Int, limit : Int) {
+  used <= after && after <= limit && after - used == delta
+}

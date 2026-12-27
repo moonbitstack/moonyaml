@@ -4,7 +4,13 @@ package "moonbitstack/moonyaml/laws"
 // Values
 pub fn clamp_alias_budget(Int32) -> Int32
 
+pub fn push_indent_col(Int32, Int32) -> Int32
+
 pub fn remaining_indent_cols(Int32, Int32) -> Int32
+
+pub fn spend_alias_budget(Int32, Int32, Int32) -> Int32
+
+pub fn valid_cst_span(Int32, Int32, Int32) -> Int32
 
 pub fn valid_yaml_minor(Int32) -> Bool
 

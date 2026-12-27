@@ -4,6 +4,7 @@ package "moonbitstack/moonyaml"
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
+  "moonbitstack/moonknob",
 }
 
 // Values
@@ -35,9 +36,13 @@ pub fn emit(Node, indent? : Int32, from? : Int32) -> String
 
 pub fn events_all(Array[Node]) -> String
 
+pub let failsafe : Schema
+
 pub let flow : Style
 
 pub let indent : Int32
+
+pub let json_schema : Schema
 
 pub let legacy_rules : Rules
 
@@ -52,6 +57,8 @@ pub fn loads(StringView, flavor? : Flavor, schema? : Schema) -> @json.Json raise
 pub fn loads_all(StringView, flavor? : Flavor, schema? : Schema) -> Array[@json.Json] raise Refused
 
 pub fn[T : @json.FromJson] loads_as(StringView, flavor? : Flavor, schema? : Schema) -> T raise Malformed
+
+pub let max_bytes : Int32
 
 pub fn parse(StringView, flavor? : Flavor, schema? : Schema) -> Node raise Refused
 
@@ -129,10 +136,13 @@ pub(all) struct Flavor {
   duplicates : Duplicates
   aliases : Bool
   budget : Int32
+  max_bytes : Int32
 }
 pub fn Flavor::equal(Self, Self) -> Bool
-pub fn Flavor::new(depth? : Int32, duplicates? : Duplicates, aliases? : Bool, budget? : Int32) -> Self
+pub fn Flavor::new(depth? : Int32, duplicates? : Duplicates, aliases? : Bool, budget? : Int32, max_bytes? : Int32) -> Self
 pub fn Flavor::not_equal(Self, Self) -> Bool
+#callsite(autofill(loc))
+pub fn Flavor::resolve(flavor? : Self, depth? : Int32, duplicates? : Duplicates, aliases? : Bool, budget? : Int32, max_bytes? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 pub fn Flavor::to_repr(Self) -> @debug.Repr
 
 pub(all) enum Kind {
@@ -168,18 +178,25 @@ pub(all) struct Node {
   closed : Bool
 }
 pub fn Node::anchored(Self, String) -> Self
+#alias("_[_]")
+pub fn Node::at_key(Self, String) -> Self?
 pub fn Node::commented(Self, before~ : Array[String], after~ : String) -> Self
 pub fn Node::events(Self) -> String
+pub fn Node::get_path(Self, ArrayView[String]) -> Self?
 pub fn Node::in_flow(Self, Bool) -> Self
 pub fn Node::map(Array[(Self, Self)]) -> Self
 pub fn Node::of_json(@json.Json) -> Self
 pub fn Node::of_kind(Kind, String) -> Self
+pub fn Node::remove_path(Self, ArrayView[String]) -> Bool
+pub fn Node::rename_key(Self, ArrayView[String], String, String) -> Bool
 pub fn Node::same(Self, Self) -> Bool
 pub fn Node::scalar(String) -> Self
 pub fn Node::seq(Array[Self]) -> Self
+pub fn Node::set_path(Self, ArrayView[String], Self) -> Bool
 pub fn Node::styled(Self, ScalarStyle) -> Self
 pub fn Node::tagged(Self, String) -> Self
 pub fn Node::to_json(Self) -> @json.Json
+pub fn Node::upsert_path(Self, ArrayView[String], Self) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Quotes {
@@ -242,6 +259,8 @@ pub(all) struct Style {
 pub fn Style::equal(Self, Self) -> Bool
 pub fn Style::new(indent? : Int32, width? : Int32, layout? : Layout, quotes? : Quotes, anchors? : Bool, sort? : Bool) -> Self
 pub fn Style::not_equal(Self, Self) -> Bool
+#callsite(autofill(loc))
+pub fn Style::resolve(base_style? : Self, indent? : Int32, width? : Int32, layout? : Layout, quotes? : Quotes, anchors? : Bool, sort? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 pub fn Style::to_repr(Self) -> @debug.Repr
 
 // Type aliases

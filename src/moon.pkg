@@ -2,12 +2,14 @@
 // tree every other reader in this family produces, because JSON is a subset of
 // YAML (§1.3) and a configuration file wants to be a value, not a parse tree.
 //
-// The core schema of §10.2 resolves an untagged scalar; §10.1's `yes`/`no` are
-// YAML 1.1 and belong in a `v11` package, not here.
+// The core schema of §10.3 resolves an untagged scalar; §10.1's failsafe and
+// §10.2's json_schema are exported beside it, while YAML 1.1's `yes`/`no`
+// belong in `yaml11`.
 import {
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/double",
   "moonbitlang/core/json",
   "moonbitlang/core/string",
   "moonbitstack/moonjson",
+  "moonbitstack/moonknob",
 }

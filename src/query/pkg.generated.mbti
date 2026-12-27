@@ -1,0 +1,19 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonyaml/query"
+
+import {
+  "moonbitstack/moonyaml",
+}
+
+// Values
+pub fn apply_patch(@moonyaml.Node, StringView, @moonyaml.Node) -> Int32
+
+pub fn query_nodes(@moonyaml.Node, StringView) -> Array[@moonyaml.Node]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

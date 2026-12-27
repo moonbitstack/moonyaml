@@ -1,0 +1,40 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonyaml/event"
+
+import {
+  "moonbitstack/moonyaml",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#non_exhaustive
+pub(all) enum Event {
+  StreamStart(@moonyaml.At)
+  StreamEnd(@moonyaml.At)
+  DocStart(at~ : @moonyaml.At, explicit~ : Bool)
+  DocEnd(at~ : @moonyaml.At, explicit~ : Bool)
+  Scalar(at~ : @moonyaml.At, value~ : String, style~ : @moonyaml.ScalarStyle, anchor~ : String?, tag~ : String?)
+  Alias(at~ : @moonyaml.At, name~ : String)
+  SeqStart(at~ : @moonyaml.At, flow~ : Bool, anchor~ : String?, tag~ : String?)
+  SeqEnd(@moonyaml.At)
+  MapStart(at~ : @moonyaml.At, flow~ : Bool, anchor~ : String?, tag~ : String?)
+  MapEnd(@moonyaml.At)
+}
+pub fn Event::at(Self) -> @moonyaml.At
+
+type EventReader
+pub fn EventReader::collect(Self) -> Array[Event] raise @moonyaml.Refused
+pub fn EventReader::new(StringView, flavor? : @moonyaml.Flavor, schema? : @moonyaml.Schema) -> Self
+pub fn EventReader::next(Self) -> Event? raise @moonyaml.Refused
+
+type EventWriter
+pub fn EventWriter::emit(Self, Event) -> Unit
+pub fn EventWriter::finish(Self) -> String
+pub fn EventWriter::new(indent? : Int32) -> Self
+
+// Type aliases
+
+// Traits

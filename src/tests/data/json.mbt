@@ -9,6 +9,8 @@
 /// fault in the data, and the harness should say so rather than quietly compare
 /// nothing.
 pub fn expected(text : String) -> Json? {
-  let value = @moonjson.loads(text, @moonjson.strict) catch { _ => return None }
+  let value = @moonjson.loads(text, flavor=@moonjson.strict) catch {
+    _ => return None
+  }
   Some(value)
 }
