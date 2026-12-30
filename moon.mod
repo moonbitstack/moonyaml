@@ -1,6 +1,6 @@
 name = "moonbitstack/moonyaml"
 
-version = "0.4.0"
+version = "0.4.1"
 
 readme = "README.md"
 
@@ -39,7 +39,7 @@ keywords = [
 description = "YAML 1.0, 1.1 and 1.2 for MoonBit."
 
 import {
-  "moonbitstack/moonjson@0.8.0",
-  "moonbitstack/moonknob@0.5.0",
+  "moonbitstack/moonjson@0.8.1",
+  "moonbitstack/moonknob@0.5.1",
   "moonbitstack/moonbase@0.9.0",
 }
